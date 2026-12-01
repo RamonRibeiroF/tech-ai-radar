@@ -600,3 +600,45 @@ class TechNewsSourceRun(Base):
         Integer, default=0, nullable=False
     )
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class TechNewsRating(Base):
+    """The user's own 1-5 star rating of a news story (dashboard feedback).
+
+    Stored against the story's representative article. Collected for the
+    learning phase (phase 7); never shown to the classifier before the user
+    has rated.
+    """
+
+    __tablename__ = "tech_news_ratings"
+
+    __table_args__ = (
+        CheckConstraint(
+            "rating >= 1 AND rating <= 5",
+            name="ck_tech_news_ratings_rating",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        autoincrement=True,
+    )
+    article_id: Mapped[int] = mapped_column(
+        ForeignKey("tech_news_articles.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+    rating: Mapped[int] = mapped_column(Integer, nullable=False)
+    rated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utc_now,
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utc_now,
+        onupdate=utc_now,
+        nullable=False,
+    )
