@@ -457,3 +457,146 @@ class PipelineSourceRun(Base):
         Text,
         nullable=True,
     )
+
+
+class TechNewsArticle(Base):
+    """One IT/AI news item from a Brazilian outlet's RSS feed.
+
+    Only metadata and the short RSS excerpt are stored, never the full
+    article text.
+    """
+
+    __tablename__ = "tech_news_articles"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        autoincrement=True,
+    )
+    source: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+        index=True,
+    )
+    title: Mapped[str] = mapped_column(String(500), nullable=False)
+    url: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+    published_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+        index=True,
+    )
+    excerpt: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    # The same story covered by several outlets shares one story_id: the id
+    # of the first stored article of that story.
+    story_id: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+        index=True,
+    )
+    collected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utc_now,
+        nullable=False,
+    )
+
+
+class TechNewsRun(Base):
+    """One news collection run (started on demand)."""
+
+    __tablename__ = "tech_news_runs"
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('running', 'success', 'partial', 'failed')",
+            name="ck_tech_news_runs_status",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        autoincrement=True,
+    )
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utc_now,
+        nullable=False,
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    status: Mapped[str] = mapped_column(
+        String(10),
+        default="running",
+        nullable=False,
+    )
+    total_collected: Mapped[int] = mapped_column(
+        Integer, default=0, nullable=False
+    )
+    total_inserted: Mapped[int] = mapped_column(
+        Integer, default=0, nullable=False
+    )
+    total_skipped: Mapped[int] = mapped_column(
+        Integer, default=0, nullable=False
+    )
+    total_grouped: Mapped[int] = mapped_column(
+        Integer, default=0, nullable=False
+    )
+    error_count: Mapped[int] = mapped_column(
+        Integer, default=0, nullable=False
+    )
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class TechNewsSourceRun(Base):
+    """Result of one outlet inside a news collection run."""
+
+    __tablename__ = "tech_news_source_runs"
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('success', 'failed')",
+            name="ck_tech_news_source_runs_status",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        autoincrement=True,
+    )
+    run_id: Mapped[int] = mapped_column(
+        ForeignKey("tech_news_runs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    source: Mapped[str] = mapped_column(String(50), nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False)
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    finished_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    duration_seconds: Mapped[float] = mapped_column(nullable=False)
+    collected_count: Mapped[int] = mapped_column(
+        Integer, default=0, nullable=False
+    )
+    inserted_count: Mapped[int] = mapped_column(
+        Integer, default=0, nullable=False
+    )
+    skipped_count: Mapped[int] = mapped_column(
+        Integer, default=0, nullable=False
+    )
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
