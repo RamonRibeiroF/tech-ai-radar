@@ -19,68 +19,82 @@ class BISCollectorTests(unittest.TestCase):
         # Step 1: create a fresh collector for every test.
         self.collector = BISCollector()
 
-    def _build_payload(
+    def _build_list_page(
         self,
         publications: list[
             tuple[str, str, str]
         ],
-    ) -> dict[str, object]:
-        """Create a local response matching the official BIS API."""
+    ) -> BeautifulSoup:
+        """Create a local page matching the official BIS list markup."""
 
-        publication_list: dict[
-            str,
-            dict[str, str],
-        ] = {}
+        cards = "".join(
+            f"""
+            <div class="col-12">
+                <div class="card-wrapper">
+                    <a class="card-link" href="{path}">
+                        <div class="card"><div class="card-body">
+                            <div class="card-header">
+                                <span class="badge">Publication</span>
+                                <span class="card-date fs-sm">
+                                    {publication_date}
+                                </span>
+                            </div>
+                            <h5 class="card-heading">{title}</h5>
+                            <div class="card-description">
+                                Local description.
+                            </div>
+                        </div></div>
+                    </a>
+                </div>
+            </div>
+            """
+            for (
+                path,
+                title,
+                publication_date,
+            ) in publications
+        )
 
-        for index, (
-            path,
-            title,
-            publication_date,
-        ) in enumerate(
-            publications,
-            start=1,
-        ):
-            publication_list[
-                f"publication-{index}"
-            ] = {
-                "path": path,
-                "short_title": title,
-                "publication_start_date": (
-                    publication_date
-                ),
-            }
-
-        return {
-            "list": publication_list,
-            "document_date_type": None,
-        }
+        return BeautifulSoup(
+            f"""
+            <html><body>
+                <nav>
+                    <a href="/publications/research">
+                        Research and publications
+                    </a>
+                </nav>
+                <main><div class="row g-10">{cards}</div></main>
+            </body></html>
+            """,
+            "html.parser",
+        )
 
     def test_candidates_are_sorted_newest_first(
         self,
     ) -> None:
         # Step 2: verify explicit newest-to-oldest ordering.
-        payload = self._build_payload(
+        list_page = self._build_list_page(
             [
                 (
-                    "/publ/othp108",
+                    "/publications/project-older",
                     "Older BIS publication",
-                    "2026-01-29",
+                    "29 Jan 2026",
                 ),
                 (
-                    "/publ/othp112",
+                    "/publications/project-newest",
                     "Newest BIS publication",
-                    "2026-07-08",
+                    "08 Jul 2026",
                 ),
                 (
-                    "/publ/othp110",
+                    "/publications/project-middle",
                     "Middle BIS publication",
-                    "2026-05-27",
+                    "27 May 2026",
                 ),
             ]
         )
 
         candidates = self.collector._extract_candidates(
-            payload
+            list_page
         )
 
         self.assertEqual(len(candidates), 3)
@@ -100,38 +114,41 @@ class BISCollectorTests(unittest.TestCase):
     def test_duplicate_publications_are_removed(
         self,
     ) -> None:
-        # Step 3: verify deduplication through canonical URLs.
-        payload = {
-            "list": {
-                "first-result": {
-                    "path": "/publ/othp112",
-                    "short_title": (
-                        "Repeated BIS publication"
-                    ),
-                    "publication_start_date": (
-                        "2026-07-08"
-                    ),
-                },
-                "second-result": {
-                    "path": "/publ/othp112",
-                    "short_title": (
-                        "Repeated BIS publication"
-                    ),
-                    "publication_start_date": (
-                        "2026-07-08"
-                    ),
-                },
-            }
-        }
+        # Step 3: verify deduplication through canonical URLs
+        # and that navigation links outside cards are ignored.
+        list_page = self._build_list_page(
+            [
+                (
+                    "/publications/project-repeated",
+                    "Repeated BIS publication",
+                    "08 Jul 2026",
+                ),
+                (
+                    "/publications/project-repeated",
+                    "Repeated BIS publication",
+                    "08 Jul 2026",
+                ),
+                (
+                    "/publications/project-without-date",
+                    "Publication with invalid date",
+                    "sometime in 2026",
+                ),
+            ]
+        )
 
         candidates = self.collector._extract_candidates(
-            payload
+            list_page
         )
 
         self.assertEqual(len(candidates), 1)
         self.assertEqual(
             candidates[0].url,
-            "https://www.bis.org/publ/othp112.htm",
+            "https://www.bis.org/publications/"
+            "project-repeated",
+        )
+        self.assertEqual(
+            candidates[0].published_at,
+            "2026-07-08",
         )
 
     def test_invalid_publication_paths_are_rejected(
@@ -152,7 +169,7 @@ class BISCollectorTests(unittest.TestCase):
 
         traversal_result = (
             self.collector._build_publication_url(
-                "/publ/../private"
+                "/publications/../private"
             )
         )
 
@@ -166,10 +183,10 @@ class BISCollectorTests(unittest.TestCase):
         # Step 5: validate title, summary, body, date, and source.
         candidate = BISPublicationCandidate(
             title="Listing title",
-            path="/publ/othp112",
+            path="/publications/project-official",
             url=(
                 "https://www.bis.org/"
-                "publ/othp112.htm"
+                "publications/project-official"
             ),
             published_at="2026-07-08",
         )
@@ -191,13 +208,15 @@ class BISCollectorTests(unittest.TestCase):
                         <h1>
                             Official BIS Innovation Hub publication
                         </h1>
-                        <div id="cmsContent">
+                        <div class="text__component">
                             <p>
                                 This publication explains how
                                 artificial intelligence can support
                                 financial authorities and central
                                 banks.
                             </p>
+                        </div>
+                        <div class="text__component">
                             <ul>
                                 <li>
                                     Institutions must maintain
@@ -261,22 +280,22 @@ class BISCollectorTests(unittest.TestCase):
         self,
     ) -> None:
         # Step 6: verify that extra detail pages are not requested.
-        payload = self._build_payload(
+        list_page = self._build_list_page(
             [
                 (
-                    "/publ/othp112",
+                    "/publications/project-first",
                     "First BIS publication",
-                    "2026-07-08",
+                    "08 Jul 2026",
                 ),
                 (
-                    "/publ/othp111",
+                    "/publications/project-second",
                     "Second BIS publication",
-                    "2026-05-29",
+                    "29 May 2026",
                 ),
                 (
-                    "/publ/othp110",
+                    "/publications/project-third",
                     "Third BIS publication",
-                    "2026-05-27",
+                    "27 May 2026",
                 ),
             ]
         )
@@ -299,8 +318,8 @@ class BISCollectorTests(unittest.TestCase):
         with (
             patch.object(
                 self.collector,
-                "_get_json",
-                return_value=payload,
+                "_get_page",
+                return_value=list_page,
             ),
             patch.object(
                 self.collector,
@@ -332,7 +351,7 @@ class BISCollectorTests(unittest.TestCase):
         # Step 7: avoid network requests when no items are requested.
         with patch.object(
             self.collector,
-            "_get_json",
+            "_get_page",
         ) as mocked_request:
             result = self.collector.collect(
                 limit=0

@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any
 from urllib.parse import urlparse
 
 import requests
@@ -19,14 +18,16 @@ BIS_ALLOWED_DOMAINS = {
     "www.bis.org",
 }
 
-BIS_PUBLICATIONS_API_URL = (
-    "https://www.bis.org/api/document_lists/"
-    "bisih_publications.json"
+BIS_PUBLICATIONS_LIST_URL = (
+    "https://www.bis.org/about/innovation-hub/"
+    "publications"
 )
 
 BIS_PUBLICATION_PATH_PATTERN = re.compile(
-    r"^/publ/[a-z0-9_-]+$"
+    r"^/publications/[a-z0-9]+(?:-[a-z0-9]+)*$"
 )
+
+BIS_LIST_DATE_FORMAT = "%d %b %Y"
 
 
 def clean_text(text: str) -> str:
@@ -61,42 +62,13 @@ class BISCollector:
             }
         )
 
-    def _get_json(
-        self,
-        url: str,
-    ) -> dict[str, Any]:
-        """Download and validate one official BIS JSON response."""
-
-        # Step 2: request structured data from the official BIS API.
-        response = self.session.get(
-            url,
-            headers={
-                "Accept": "application/json",
-            },
-            timeout=(10, 30),
-        )
-
-        response.raise_for_status()
-
-        payload = response.json()
-
-        if not isinstance(
-            payload,
-            dict,
-        ):
-            raise ValueError(
-                "The BIS API returned an invalid response."
-            )
-
-        return payload
-
     def _get_page(
         self,
         url: str,
     ) -> BeautifulSoup:
-        """Download and parse one official BIS publication page."""
+        """Download and parse one official BIS HTML page."""
 
-        # Step 3: request one official HTML publication page.
+        # Step 2: request one official HTML page.
         response = self.session.get(
             url,
             headers={
@@ -149,7 +121,7 @@ class BISCollector:
 
         publication_url = (
             f"https://{BIS_DOMAIN}"
-            f"{normalized_path}.htm"
+            f"{normalized_path}"
         )
 
         parsed_url = urlparse(
@@ -163,19 +135,19 @@ class BISCollector:
         ):
             return None
 
-        # Step 4: return a canonical URL without parameters or fragments.
+        # Step 3: return a canonical URL without parameters or fragments.
         return publication_url
 
     def _parse_publication_date(
         self,
         date_value: str,
     ) -> str | None:
-        """Validate and normalize an ISO publication date."""
+        """Validate and normalize a list date such as 13 Oct 2026."""
 
         try:
             publication_date = datetime.strptime(
-                date_value.strip(),
-                "%Y-%m-%d",
+                clean_text(date_value),
+                BIS_LIST_DATE_FORMAT,
             )
         except ValueError:
             return None
@@ -184,52 +156,34 @@ class BISCollector:
 
     def _extract_candidates(
         self,
-        payload: dict[str, Any],
+        list_page: BeautifulSoup,
     ) -> list[BISPublicationCandidate]:
-        """Extract publication candidates from the BIS API."""
-
-        raw_publications = payload.get(
-            "list"
-        )
-
-        if not isinstance(
-            raw_publications,
-            dict,
-        ):
-            return []
+        """Extract publication cards from the BIS list page."""
 
         candidates_by_url: dict[
             str,
             BISPublicationCandidate,
         ] = {}
 
-        # Step 5: inspect every publication returned by the API.
-        for raw_publication in raw_publications.values():
-            if not isinstance(
-                raw_publication,
-                dict,
-            ):
-                continue
-
-            raw_path = raw_publication.get(
-                "path"
+        # Step 5: inspect every publication card on the official list.
+        for card_link in list_page.select(
+            "div.card-wrapper a.card-link[href]"
+        ):
+            raw_path = str(
+                card_link.get("href", "")
             )
 
-            raw_title = raw_publication.get(
-                "short_title"
+            title_element = card_link.select_one(
+                ".card-heading"
             )
 
-            raw_date = raw_publication.get(
-                "publication_start_date"
+            date_element = card_link.select_one(
+                ".card-date"
             )
 
-            if not all(
-                isinstance(value, str)
-                for value in (
-                    raw_path,
-                    raw_title,
-                    raw_date,
-                )
+            if (
+                title_element is None
+                or date_element is None
             ):
                 continue
 
@@ -238,11 +192,17 @@ class BISCollector:
             )
 
             published_at = self._parse_publication_date(
-                raw_date
+                date_element.get_text(
+                    " ",
+                    strip=True,
+                )
             )
 
             title = clean_text(
-                raw_title
+                title_element.get_text(
+                    " ",
+                    strip=True,
+                )
             )
 
             if (
@@ -334,15 +294,14 @@ class BISCollector:
             else None
         )
 
-        content_container = publication_page.select_one(
-            "#cmsContent"
-        )
-
         text_blocks: list[str] = []
         seen_blocks: set[str] = set()
 
-        # Step 8: extract meaningful paragraphs and list items.
-        if content_container is not None:
+        # Step 8: extract meaningful paragraphs and list items
+        # from the text components of the publication page.
+        for content_container in publication_page.select(
+            "div.text__component"
+        ):
             for element in content_container.select(
                 "p, li"
             ):
@@ -398,13 +357,13 @@ class BISCollector:
         if limit <= 0:
             return []
 
-        # Step 10: request the official BIS publication list.
-        payload = self._get_json(
-            BIS_PUBLICATIONS_API_URL
+        # Step 10: request the official BIS publication list page.
+        list_page = self._get_page(
+            BIS_PUBLICATIONS_LIST_URL
         )
 
         candidates = self._extract_candidates(
-            payload
+            list_page
         )
 
         news_items: list[NewsItem] = []
