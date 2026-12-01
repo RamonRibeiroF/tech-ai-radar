@@ -29,3 +29,6 @@ Thumbs.db
 
 # Generated pipeline execution logs
 logs/
+
+# Gold labels: contain RSS excerpts, kept local (decision in phase 3)
+evals/gabarito_noticias.csv
