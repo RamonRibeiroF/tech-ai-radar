@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 
-from regulatory_ai_radar.collectors.eba import EBACollector
+from tech_ai_radar.collectors.eba import EBACollector
 
 
 class EBACollectorTests(unittest.TestCase):

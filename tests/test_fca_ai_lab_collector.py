@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 
-from regulatory_ai_radar.collectors.fca_ai_lab import FCAAiLabCollector
+from tech_ai_radar.collectors.fca_ai_lab import FCAAiLabCollector
 
 
 class FCAAiLabCollectorTests(unittest.TestCase):

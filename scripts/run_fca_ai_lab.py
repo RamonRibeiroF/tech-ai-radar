@@ -1,6 +1,6 @@
-from regulatory_ai_radar.collectors.fca_ai_lab import FCAAiLabCollector
-from regulatory_ai_radar.database.repository import NewsRepository
-from regulatory_ai_radar.database.session import (
+from tech_ai_radar.collectors.fca_ai_lab import FCAAiLabCollector
+from tech_ai_radar.database.repository import NewsRepository
+from tech_ai_radar.database.session import (
     SessionFactory,
     initialize_database,
 )

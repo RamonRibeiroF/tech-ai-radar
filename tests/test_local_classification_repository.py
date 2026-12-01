@@ -6,14 +6,14 @@ from datetime import datetime, timezone
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from regulatory_ai_radar.analysis.local_classifier import (
+from tech_ai_radar.analysis.local_classifier import (
     ClassificadorLocalDeterministico,
 )
-from regulatory_ai_radar.database.base import Base
-from regulatory_ai_radar.database.local_classification_repository import (
+from tech_ai_radar.database.base import Base
+from tech_ai_radar.database.local_classification_repository import (
     RepositorioClassificacaoLocal,
 )
-from regulatory_ai_radar.database.models import NewsArticle
+from tech_ai_radar.database.models import NewsArticle
 
 
 class TestesRepositorioClassificacaoLocal(unittest.TestCase):

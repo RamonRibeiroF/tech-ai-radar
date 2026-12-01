@@ -1,6 +1,6 @@
 # Regulatory AI Radar
 
-[![tests](https://github.com/RamonRibeiroF/regulatory-ai-radar/actions/workflows/tests.yml/badge.svg)](https://github.com/RamonRibeiroF/regulatory-ai-radar/actions/workflows/tests.yml)
+[![tests](https://github.com/RamonRibeiroF/tech-ai-radar/actions/workflows/tests.yml/badge.svg)](https://github.com/RamonRibeiroF/tech-ai-radar/actions/workflows/tests.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -97,7 +97,7 @@ Requirements: Python 3.12 or newer and Git.
 
 ```powershell
 git clone <repository-url>
-cd regulatory-ai-radar
+cd tech-ai-radar
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -242,7 +242,7 @@ Requisitos: Python 3.12 ou superior e Git.
 
 ```powershell
 git clone <url-do-repositorio>
-cd regulatory-ai-radar
+cd tech-ai-radar
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip

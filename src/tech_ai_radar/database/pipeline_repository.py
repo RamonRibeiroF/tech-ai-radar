@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from regulatory_ai_radar.database.models import (
+from tech_ai_radar.database.models import (
     PipelineRun,
     PipelineSourceRun,
 )

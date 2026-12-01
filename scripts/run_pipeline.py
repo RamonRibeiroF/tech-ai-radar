@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 
-from regulatory_ai_radar.pipeline import PipelineRunner
+from tech_ai_radar.pipeline import PipelineRunner
 
 
 def parse_arguments() -> argparse.Namespace:

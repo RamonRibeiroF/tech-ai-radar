@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 from xml.etree import ElementTree
 
-from regulatory_ai_radar.collectors.bcb import BCBCollector
+from tech_ai_radar.collectors.bcb import BCBCollector
 
 
 ATOM_FEED = """

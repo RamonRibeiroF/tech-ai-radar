@@ -5,11 +5,11 @@ from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 
-from regulatory_ai_radar.collectors.fsb import (
+from tech_ai_radar.collectors.fsb import (
     FSBCollector,
     FSBPublicationCandidate,
 )
-from regulatory_ai_radar.entities import NewsItem
+from tech_ai_radar.entities import NewsItem
 
 
 class FSBCollectorTests(unittest.TestCase):

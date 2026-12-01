@@ -6,20 +6,20 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from regulatory_ai_radar.database.base import Base
-from regulatory_ai_radar.database.models import (
+from tech_ai_radar.database.base import Base
+from tech_ai_radar.database.models import (
     ArticleAnalysis,
     ClassificacaoLocalArtigo,
     ImpactoRegulatorioArtigo,
     PipelineRun,
     PipelineSourceRun,
 )
-from regulatory_ai_radar.entities import NewsItem
-from regulatory_ai_radar.pipeline import (
+from tech_ai_radar.entities import NewsItem
+from tech_ai_radar.pipeline import (
     CollectorDefinition,
     PipelineRunner,
 )
-from regulatory_ai_radar.pipeline.runner import DEFAULT_COLLECTORS
+from tech_ai_radar.pipeline.runner import DEFAULT_COLLECTORS
 
 
 class PipelineRunnerTests(unittest.TestCase):

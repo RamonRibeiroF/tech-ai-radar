@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from regulatory_ai_radar.analysis import RelevanceResult
-from regulatory_ai_radar.database.models import ArticleAnalysis
+from tech_ai_radar.analysis import RelevanceResult
+from tech_ai_radar.database.models import ArticleAnalysis
 
 
 @dataclass(frozen=True, slots=True)

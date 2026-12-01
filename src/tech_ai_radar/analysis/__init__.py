@@ -1,6 +1,6 @@
 """Regulatory relevance analysis package."""
 
-from regulatory_ai_radar.analysis.relevance import (
+from tech_ai_radar.analysis.relevance import (
     RelevanceAnalyzer,
     RelevanceResult,
 )

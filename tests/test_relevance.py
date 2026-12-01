@@ -1,6 +1,6 @@
 import unittest
 
-from regulatory_ai_radar.analysis import RelevanceAnalyzer
+from tech_ai_radar.analysis import RelevanceAnalyzer
 
 
 class RelevanceAnalyzerTests(unittest.TestCase):

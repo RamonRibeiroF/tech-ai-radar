@@ -5,11 +5,11 @@ from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 
-from regulatory_ai_radar.collectors.eu_ai_office import (
+from tech_ai_radar.collectors.eu_ai_office import (
     EUNewsCandidate,
     EUAIOfficeCollector,
 )
-from regulatory_ai_radar.entities import NewsItem
+from tech_ai_radar.entities import NewsItem
 
 
 class EUAIOfficeCollectorTests(unittest.TestCase):

@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from regulatory_ai_radar.collectors.camara import (
+from tech_ai_radar.collectors.camara import (
     SEARCH_TERMS,
     CamaraCollector,
 )

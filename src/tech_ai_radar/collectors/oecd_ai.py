@@ -8,7 +8,7 @@ from typing import Any
 import requests
 from bs4 import BeautifulSoup
 
-from regulatory_ai_radar.entities import NewsItem
+from tech_ai_radar.entities import NewsItem
 
 
 OECD_AI_DOMAIN = "oecd.ai"

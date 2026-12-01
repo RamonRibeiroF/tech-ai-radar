@@ -12,7 +12,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from regulatory_ai_radar.database.base import Base
+from tech_ai_radar.database.base import Base
 
 
 def utc_now() -> datetime:

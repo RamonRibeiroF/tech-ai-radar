@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from regulatory_ai_radar.analysis.impact import (
+from tech_ai_radar.analysis.impact import (
     ClassificadorImpactoRegulatorio,
 )
 

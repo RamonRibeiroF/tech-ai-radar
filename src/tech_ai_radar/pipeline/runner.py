@@ -7,50 +7,50 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from regulatory_ai_radar.analysis import RelevanceAnalyzer
-from regulatory_ai_radar.analysis.local_classifier import (
+from tech_ai_radar.analysis import RelevanceAnalyzer
+from tech_ai_radar.analysis.local_classifier import (
     ClassificadorLocalDeterministico,
 )
-from regulatory_ai_radar.analysis.impact import (
+from tech_ai_radar.analysis.impact import (
     ClassificadorImpactoRegulatorio,
 )
-from regulatory_ai_radar.collectors.anpd import ANPDCollector
-from regulatory_ai_radar.collectors.bcb import BCBCollector
-from regulatory_ai_radar.collectors.bis import BISCollector
-from regulatory_ai_radar.collectors.camara import CamaraCollector
-from regulatory_ai_radar.collectors.eu_ai_office import (
+from tech_ai_radar.collectors.anpd import ANPDCollector
+from tech_ai_radar.collectors.bcb import BCBCollector
+from tech_ai_radar.collectors.bis import BISCollector
+from tech_ai_radar.collectors.camara import CamaraCollector
+from tech_ai_radar.collectors.eu_ai_office import (
     EUAIOfficeCollector,
 )
-from regulatory_ai_radar.collectors.eba import EBACollector
-from regulatory_ai_radar.collectors.fca_ai_lab import FCAAiLabCollector
-from regulatory_ai_radar.collectors.fsb import FSBCollector
-from regulatory_ai_radar.collectors.iapp import IAPPCollector
-from regulatory_ai_radar.collectors.oecd_ai import OECDAICollector
-from regulatory_ai_radar.database.analysis_repository import (
+from tech_ai_radar.collectors.eba import EBACollector
+from tech_ai_radar.collectors.fca_ai_lab import FCAAiLabCollector
+from tech_ai_radar.collectors.fsb import FSBCollector
+from tech_ai_radar.collectors.iapp import IAPPCollector
+from tech_ai_radar.collectors.oecd_ai import OECDAICollector
+from tech_ai_radar.database.analysis_repository import (
     ArticleAnalysisRepository,
 )
-from regulatory_ai_radar.database.models import (
+from tech_ai_radar.database.models import (
     ArticleAnalysis,
     ClassificacaoLocalArtigo,
     ImpactoRegulatorioArtigo,
     NewsArticle,
 )
-from regulatory_ai_radar.database.impact_repository import (
+from tech_ai_radar.database.impact_repository import (
     RepositorioImpactoRegulatorio,
 )
-from regulatory_ai_radar.database.local_classification_repository import (
+from tech_ai_radar.database.local_classification_repository import (
     RepositorioClassificacaoLocal,
 )
-from regulatory_ai_radar.database.pipeline_repository import (
+from tech_ai_radar.database.pipeline_repository import (
     PipelineRepository,
     PipelineTotals,
 )
-from regulatory_ai_radar.database.repository import NewsRepository
-from regulatory_ai_radar.database.session import (
+from tech_ai_radar.database.repository import NewsRepository
+from tech_ai_radar.database.session import (
     SessionFactory,
     initialize_database,
 )
-from regulatory_ai_radar.entities import NewsItem
+from tech_ai_radar.entities import NewsItem
 
 
 @dataclass(frozen=True, slots=True)

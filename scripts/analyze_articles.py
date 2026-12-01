@@ -1,11 +1,11 @@
 from sqlalchemy import select
 
-from regulatory_ai_radar.analysis import RelevanceAnalyzer
-from regulatory_ai_radar.database.analysis_repository import (
+from tech_ai_radar.analysis import RelevanceAnalyzer
+from tech_ai_radar.database.analysis_repository import (
     ArticleAnalysisRepository,
 )
-from regulatory_ai_radar.database.models import NewsArticle
-from regulatory_ai_radar.database.session import (
+from tech_ai_radar.database.models import NewsArticle
+from tech_ai_radar.database.session import (
     SessionFactory,
     initialize_database,
 )

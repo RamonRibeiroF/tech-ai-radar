@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 
-from regulatory_ai_radar.collectors.iapp import (
+from tech_ai_radar.collectors.iapp import (
     IAPPCollector,
     IAPP_INITIAL_RESULTS_PREFIX,
 )

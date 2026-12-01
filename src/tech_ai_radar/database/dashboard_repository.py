@@ -6,7 +6,7 @@ from datetime import datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from regulatory_ai_radar.database.models import (
+from tech_ai_radar.database.models import (
     ArticleAnalysis,
     ClassificacaoLocalArtigo,
     ImpactoRegulatorioArtigo,

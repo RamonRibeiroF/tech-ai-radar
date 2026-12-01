@@ -7,11 +7,11 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from regulatory_ai_radar.database.base import Base
-from regulatory_ai_radar.database.dashboard_repository import (
+from tech_ai_radar.database.base import Base
+from tech_ai_radar.database.dashboard_repository import (
     DashboardRepository,
 )
-from regulatory_ai_radar.database.models import (
+from tech_ai_radar.database.models import (
     ClassificacaoLocalArtigo,
     ImpactoRegulatorioArtigo,
     NewsArticle,

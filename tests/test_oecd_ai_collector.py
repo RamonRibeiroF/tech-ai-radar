@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from regulatory_ai_radar.collectors.oecd_ai import (
+from tech_ai_radar.collectors.oecd_ai import (
     OECDAICollector,
     OECD_AI_API_URL,
 )

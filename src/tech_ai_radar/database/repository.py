@@ -5,8 +5,8 @@ from datetime import datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from regulatory_ai_radar.database.models import NewsArticle
-from regulatory_ai_radar.entities import NewsItem
+from tech_ai_radar.database.models import NewsArticle
+from tech_ai_radar.entities import NewsItem
 
 
 @dataclass(frozen=True, slots=True)

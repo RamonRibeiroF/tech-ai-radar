@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from regulatory_ai_radar.analysis.relevance import (
+from tech_ai_radar.analysis.relevance import (
     contains_keyword,
     normalize_text,
 )

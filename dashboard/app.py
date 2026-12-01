@@ -4,13 +4,13 @@ from datetime import date, datetime
 
 import streamlit as st
 
-from regulatory_ai_radar.database.dashboard_repository import (
+from tech_ai_radar.database.dashboard_repository import (
     DashboardArticle,
     DashboardPipelineRun,
     DashboardRepository,
     DashboardSourceRun,
 )
-from regulatory_ai_radar.database.session import (
+from tech_ai_radar.database.session import (
     SessionFactory,
     initialize_database,
 )

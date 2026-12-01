@@ -5,7 +5,7 @@ from typing import Any
 
 import requests
 
-from regulatory_ai_radar.entities import NewsItem
+from tech_ai_radar.entities import NewsItem
 
 
 CAMARA_PROPOSITIONS_URL = (

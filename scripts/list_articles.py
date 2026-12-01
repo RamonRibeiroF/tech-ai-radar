@@ -1,7 +1,7 @@
 from sqlalchemy import select
 
-from regulatory_ai_radar.database.models import NewsArticle
-from regulatory_ai_radar.database.session import SessionFactory
+from tech_ai_radar.database.models import NewsArticle
+from tech_ai_radar.database.session import SessionFactory
 
 
 def main() -> None:

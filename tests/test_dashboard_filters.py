@@ -4,7 +4,7 @@ import unittest
 from datetime import date, datetime, timezone
 
 from dashboard.app import filter_articles
-from regulatory_ai_radar.database.dashboard_repository import DashboardArticle
+from tech_ai_radar.database.dashboard_repository import DashboardArticle
 
 
 class TestesFiltrosDashboard(unittest.TestCase):

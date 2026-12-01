@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from regulatory_ai_radar.analysis.impact import ResultadoImpactoRegulatorio
-from regulatory_ai_radar.database.models import ImpactoRegulatorioArtigo
+from tech_ai_radar.analysis.impact import ResultadoImpactoRegulatorio
+from tech_ai_radar.database.models import ImpactoRegulatorioArtigo
 
 
 class RepositorioImpactoRegulatorio:

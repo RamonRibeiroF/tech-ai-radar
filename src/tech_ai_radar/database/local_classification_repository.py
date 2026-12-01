@@ -6,10 +6,10 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from regulatory_ai_radar.analysis.local_classifier import (
+from tech_ai_radar.analysis.local_classifier import (
     ResultadoClassificacaoLocal,
 )
-from regulatory_ai_radar.database.models import ClassificacaoLocalArtigo
+from tech_ai_radar.database.models import ClassificacaoLocalArtigo
 
 
 @dataclass(frozen=True, slots=True)

@@ -3,8 +3,8 @@ from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from regulatory_ai_radar.database import models  # noqa: F401
-from regulatory_ai_radar.database.base import Base
+from tech_ai_radar.database import models  # noqa: F401
+from tech_ai_radar.database.base import Base
 
 
 # Step 1: locate the project root from this file.
@@ -12,7 +12,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 # Step 2: define the local data directory and database file.
 DATA_DIRECTORY = PROJECT_ROOT / "data"
-DATABASE_PATH = DATA_DIRECTORY / "regulatory_ai_radar.db"
+DATABASE_PATH = DATA_DIRECTORY / "tech_ai_radar.db"
 
 # Step 3: create the SQLite connection URL.
 DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"

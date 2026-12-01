@@ -1,6 +1,6 @@
 """Automated regulatory data pipeline."""
 
-from regulatory_ai_radar.pipeline.runner import (
+from tech_ai_radar.pipeline.runner import (
     CollectorDefinition,
     PipelineExecutionResult,
     PipelineRunner,

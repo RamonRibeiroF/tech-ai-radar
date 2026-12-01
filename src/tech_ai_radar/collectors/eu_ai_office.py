@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from urllib.parse import urljoin, urlparse
@@ -8,24 +7,18 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
-from regulatory_ai_radar.entities import NewsItem
+from tech_ai_radar.entities import NewsItem
 
 
-FSB_DOMAIN = "www.fsb.org"
-
-FSB_ALLOWED_DOMAINS = {
-    "fsb.org",
-    "www.fsb.org",
-}
-
-FSB_FINANCIAL_INNOVATION_URL = (
-    "https://www.fsb.org/"
-    "policy_areas/financial-innovation/"
+EU_DIGITAL_STRATEGY_DOMAIN = (
+    "digital-strategy.ec.europa.eu"
 )
 
-FSB_PUBLICATION_PATH_PATTERN = re.compile(
-    r"^/\d{4}/\d{2}/"
+EU_AI_NEWS_URL = (
+    "https://digital-strategy.ec.europa.eu/en/news"
 )
+
+EU_AI_TOPIC_ID = 119
 
 
 def clean_text(text: str) -> str:
@@ -35,17 +28,16 @@ def clean_text(text: str) -> str:
 
 
 @dataclass(frozen=True, slots=True)
-class FSBPublicationCandidate:
-    """Represent a publication found on the official FSB listing."""
+class EUNewsCandidate:
+    """Represent a publication found on the official listing page."""
 
     title: str
     url: str
     published_at: str
-    summary: str | None
 
 
-class FSBCollector:
-    """Collect financial innovation publications from the FSB."""
+class EUAIOfficeCollector:
+    """Collect AI publications from the European Commission."""
 
     def __init__(self) -> None:
         # Step 1: create a reusable HTTP session.
@@ -66,12 +58,14 @@ class FSBCollector:
     def _get_page(
         self,
         url: str,
+        params: dict[str, object] | None = None,
     ) -> BeautifulSoup:
-        """Download and parse one official FSB page."""
+        """Download and parse one official European Commission page."""
 
         # Step 2: request one official HTML page.
         response = self.session.get(
             url,
+            params=params,
             timeout=(10, 30),
         )
 
@@ -106,13 +100,13 @@ class FSBCollector:
 
     def _normalize_url(
         self,
-        publication_url: str,
+        relative_url: str,
     ) -> str | None:
-        """Build and validate one official FSB publication URL."""
+        """Build and validate one official publication URL."""
 
         absolute_url = urljoin(
-            FSB_FINANCIAL_INNOVATION_URL,
-            publication_url,
+            EU_AI_NEWS_URL,
+            relative_url,
         )
 
         parsed_url = urlparse(
@@ -122,67 +116,62 @@ class FSBCollector:
         if (
             parsed_url.scheme != "https"
             or parsed_url.netloc
-            not in FSB_ALLOWED_DOMAINS
-            or FSB_PUBLICATION_PATH_PATTERN.match(
-                parsed_url.path
+            != EU_DIGITAL_STRATEGY_DOMAIN
+            or not parsed_url.path.startswith(
+                "/en/news/"
             )
-            is None
         ):
             return None
 
-        # Step 4: remove query parameters and URL fragments.
+        # Step 4: remove query parameters and fragments.
         return (
             f"{parsed_url.scheme}://"
-            f"{FSB_DOMAIN}"
-            f"{parsed_url.path.rstrip('/')}/"
+            f"{parsed_url.netloc}"
+            f"{parsed_url.path.rstrip('/')}"
         )
 
     def _extract_candidates(
         self,
         listing_page: BeautifulSoup,
-    ) -> list[FSBPublicationCandidate]:
-        """Extract candidates from the financial innovation listing."""
+    ) -> list[EUNewsCandidate]:
+        """Extract publication candidates from the AI listing."""
 
         candidates_by_url: dict[
             str,
-            FSBPublicationCandidate,
+            EUNewsCandidate,
         ] = {}
 
-        # Step 5: locate publication cards in the official listing.
+        # Step 5: locate publication cards on the official listing.
         for card in listing_page.select(
-            "main .post-excerpt.post-excerpt-default"
+            "article.ecl-content-item"
         ):
             title_link = card.select_one(
-                ".post-title a"
+                "a[data-ecl-title-link]"
             )
 
-            date_element = card.select_one(
-                ".post-date"
-            )
-
-            summary_element = card.select_one(
-                ".media-excerpt"
+            metadata = card.select(
+                ".ecl-content-block__primary-meta-item"
             )
 
             if (
                 title_link is None
-                or date_element is None
+                or len(metadata) < 2
             ):
                 continue
 
-            raw_url = title_link.get(
+            relative_url = title_link.get(
                 "href"
             )
 
-            if not raw_url:
+            if not relative_url:
                 continue
 
             publication_url = self._normalize_url(
-                raw_url
+                relative_url
             )
 
             published_at = self._parse_publication_date(
-                date_element.get_text(
+                metadata[-1].get_text(
                     " ",
                     strip=True,
                 )
@@ -195,17 +184,6 @@ class FSBCollector:
                 )
             )
 
-            summary = (
-                clean_text(
-                    summary_element.get_text(
-                        " ",
-                        strip=True,
-                    )
-                )
-                if summary_element is not None
-                else None
-            )
-
             if (
                 publication_url is None
                 or published_at is None
@@ -213,14 +191,13 @@ class FSBCollector:
             ):
                 continue
 
-            candidate = FSBPublicationCandidate(
+            candidate = EUNewsCandidate(
                 title=title,
                 url=publication_url,
                 published_at=published_at,
-                summary=summary,
             )
 
-            # Step 6: remove repeated cards through official URLs.
+            # Step 6: remove repeated cards through their official URLs.
             candidates_by_url[publication_url] = (
                 candidate
             )
@@ -241,9 +218,9 @@ class FSBCollector:
 
     def _extract_article(
         self,
-        candidate: FSBPublicationCandidate,
+        candidate: EUNewsCandidate,
     ) -> NewsItem | None:
-        """Download and normalize one FSB publication."""
+        """Download and normalize one European AI publication."""
 
         article_page = self._get_page(
             candidate.url
@@ -253,35 +230,44 @@ class FSBCollector:
             "h1"
         )
 
-        title = (
-            clean_text(
-                title_element.get_text(
-                    " ",
-                    strip=True,
-                )
+        if title_element is None:
+            return None
+
+        title = clean_text(
+            title_element.get_text(
+                " ",
+                strip=True,
             )
-            if title_element is not None
-            else candidate.title
         )
 
         if not title:
             return None
 
-        content_container = article_page.select_one(
-            "main article section.post-content"
+        summary_element = article_page.select_one(
+            "p.ecl-page-header-standardised__description"
         )
 
-        if content_container is None:
-            content_container = article_page.select_one(
-                "main article"
+        summary = (
+            clean_text(
+                summary_element.get_text(
+                    " ",
+                    strip=True,
+                )
             )
+            if summary_element is not None
+            else None
+        )
+
+        body_container = article_page.select_one(
+            ".cnt-main-body"
+        )
 
         text_blocks: list[str] = []
         seen_blocks: set[str] = set()
 
         # Step 8: extract meaningful paragraphs and list items.
-        if content_container is not None:
-            for element in content_container.select(
+        if body_container is not None:
+            for element in body_container.select(
                 "p, li"
             ):
                 text_block = clean_text(
@@ -311,14 +297,12 @@ class FSBCollector:
             else None
         )
 
-        summary = candidate.summary
-
         if summary is None and text_blocks:
             summary = text_blocks[0]
 
         # Step 9: create the shared normalized news structure.
         return NewsItem(
-            source="FSB",
+            source="EU_AI_OFFICE",
             title=title,
             url=candidate.url,
             published_at=candidate.published_at,
@@ -333,14 +317,17 @@ class FSBCollector:
         self,
         limit: int = 5,
     ) -> list[NewsItem]:
-        """Collect the latest FSB financial innovation publications."""
+        """Collect the latest official European AI publications."""
 
         if limit <= 0:
             return []
 
-        # Step 10: request the official financial innovation listing.
+        # Step 10: request the official Artificial Intelligence listing.
         listing_page = self._get_page(
-            FSB_FINANCIAL_INNOVATION_URL
+            EU_AI_NEWS_URL,
+            params={
+                "topic": EU_AI_TOPIC_ID,
+            },
         )
 
         candidates = self._extract_candidates(

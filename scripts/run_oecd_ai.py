@@ -1,10 +1,10 @@
-from regulatory_ai_radar.collectors.oecd_ai import (
+from tech_ai_radar.collectors.oecd_ai import (
     OECDAICollector,
 )
-from regulatory_ai_radar.database.repository import (
+from tech_ai_radar.database.repository import (
     NewsRepository,
 )
-from regulatory_ai_radar.database.session import (
+from tech_ai_radar.database.session import (
     SessionFactory,
     initialize_database,
 )
