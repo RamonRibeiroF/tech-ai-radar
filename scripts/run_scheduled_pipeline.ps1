@@ -43,6 +43,7 @@ $startedAt = Get-Date
 
 Add-Content `
     -LiteralPath $logFile `
+    -Encoding UTF8 `
     -Value (
         "`n============================================================`n" +
         "Scheduled pipeline started at: " +
@@ -50,9 +51,21 @@ Add-Content `
     )
 
 try {
-    & $pythonExecutable $pipelineScript *>> $logFile
+    # Windows PowerShell 5.1 turns each stderr line of a native command into
+    # an error record. With $ErrorActionPreference = "Stop", the first line
+    # (usually "Traceback ...") aborted the script and the real error was
+    # never logged. Relax the preference only around the Python call, merge
+    # stderr into stdout and append every line as UTF-8 text.
+    $env:PYTHONIOENCODING = "utf-8"
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+
+    & $pythonExecutable $pipelineScript 2>&1 |
+        ForEach-Object { "$_" } |
+        Add-Content -LiteralPath $logFile -Encoding UTF8
 
     $pipelineExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousPreference
 
     if ($pipelineExitCode -ne 0) {
         throw "Pipeline finished with exit code $pipelineExitCode."
@@ -63,6 +76,7 @@ try {
 
     Add-Content `
         -LiteralPath $logFile `
+        -Encoding UTF8 `
         -Value (
             "Scheduled pipeline completed at: " +
             $finishedAt.ToString("yyyy-MM-dd HH:mm:ss")
@@ -76,6 +90,7 @@ catch {
 
     Add-Content `
         -LiteralPath $logFile `
+        -Encoding UTF8 `
         -Value (
             "Scheduled pipeline failed at: " +
             $failedAt.ToString("yyyy-MM-dd HH:mm:ss") +
